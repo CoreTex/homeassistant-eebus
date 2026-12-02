@@ -1,6 +1,6 @@
 module github.com/CoreTex/homeassistant-eebus/eebus_bridge
 
-go 1.24.1
+go 1.25.0
 
 require (
 	github.com/enbility/eebus-go v0.7.1-0.20260520155652-11bc53084557
@@ -25,9 +25,9 @@ require (
 	gitlab.com/c0b/go-ordered-json v0.0.0-20201030195603-febf46534d5a // indirect
 	go.uber.org/mock v0.6.0 // indirect
 	golang.org/x/mod v0.33.0 // indirect
-	golang.org/x/net v0.50.0 // indirect
+	golang.org/x/net v0.55.0 // indirect
 	golang.org/x/sync v0.19.0 // indirect
-	golang.org/x/sys v0.41.0 // indirect
+	golang.org/x/sys v0.45.0 // indirect
 	golang.org/x/tools v0.42.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
