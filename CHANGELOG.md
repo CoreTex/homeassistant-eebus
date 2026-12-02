@@ -8,6 +8,17 @@ and restart Home Assistant after updating the integration.
 `https://github.com/CoreTex/homeassistant-eebus#dev`, integration via HACS with
 beta versions enabled).
 
+## 0.6.9-dev
+
+- **Heat pumps (#9):** "no limit" is sent as a deactivated limit again. Only
+  Bosch and Buderus heat pumps get an active limit at the nominal maximum,
+  which they need to leave error 1240 (#7). A Wolf CHA disables optional
+  consumption (OHPCF) while any limit is active.
+
+## 0.6.8-dev
+
+- No changes; development line after the stable 0.6.7.
+
 ## 0.6.7 – stable
 
 First stable release since 0.1.1. It contains everything from 0.2.0-dev to

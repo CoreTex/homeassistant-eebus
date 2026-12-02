@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/store"
@@ -110,10 +111,8 @@ func (m *Manager) egScenarios(kind LimitKind, entity spineapi.EntityRemoteInterf
 // that actually controls them via LPC: a heat pump that gets heartbeats but
 // never a limit stays in its init/failsafe state, shows a communication error
 // (Bosch: 1240) and does not start on OHPCF. Without a user or §14a limit the
-// bridge sends a deactivated limit; some heat pumps reject that right after
-// connecting (#7), then an active limit at the nominal maximum is sent, which
-// does not limit anything. Other devices are left alone, as they may be
-// controlled by another energy manager.
+// bridge sends "no limit", see unlimitedLimits. Other devices are left alone,
+// as they may be controlled by another energy manager.
 //
 // It is called on every LPC/OHPCF event, so a write that is not possible yet
 // (limit descriptions not read) is retried with the next event.
@@ -138,7 +137,7 @@ func (m *Manager) takeLPCControl(ski string) {
 	if _, active := effectiveLimit(ctl.LPCActive, ctl.LPCTargetW, ctl.DistributedLimitW); active || entity == nil {
 		err = m.applyLimit(KindLPC, ski, true)
 	} else {
-		first, fallback := m.unlimitedLimits(entity, ctl)
+		first, fallback := m.unlimitedLimits(ski, entity, ctl)
 		_, err = m.egLPC.WriteConsumptionLimit(entity, first, m.takeoverResultCB(ski, entity, fallback))
 	}
 	if err != nil {
@@ -156,16 +155,47 @@ func (m *Manager) takeLPCControl(ski string) {
 }
 
 // unlimitedLimits returns the "no limit" for a heat pump the bridge manages
-// and a fallback: an active limit at the nominal maximum first, as Bosch heat
-// pumps only leave their failsafe state (error 1240, "communication to the
-// energy manager lost") on an active limit (#7); a deactivated limit as
-// fallback. Without a known nominal maximum only the deactivated one is used.
-func (m *Manager) unlimitedLimits(entity spineapi.EntityRemoteInterface, ctl store.DeviceControl) (ucapi.LoadLimit, *ucapi.LoadLimit) {
-	off := ucapi.LoadLimit{Value: m.lpcNominal(entity, ctl), IsChangeable: true}
-	if nominal := m.lpcNominal(entity, ctl); nominal > 0 {
-		return ucapi.LoadLimit{Value: nominal, IsActive: true, IsChangeable: true}, &off
+// and a fallback for when the device rejects it. Bosch heat pumps only leave
+// their failsafe state (error 1240, "communication to the energy manager
+// lost") on an active limit (#7), so they get an active limit at the nominal
+// maximum first. Other heat pumps get a deactivated limit first: a Wolf CHA
+// disables OHPCF while any limit is active (#9). Without a known nominal
+// maximum only the deactivated limit is used.
+func (m *Manager) unlimitedLimits(ski string, entity spineapi.EntityRemoteInterface, ctl store.DeviceControl) (ucapi.LoadLimit, *ucapi.LoadLimit) {
+	nominal := m.lpcNominal(entity, ctl)
+	off := ucapi.LoadLimit{Value: nominal, IsChangeable: true}
+	if nominal <= 0 {
+		return off, nil
 	}
-	return off, nil
+	on := ucapi.LoadLimit{Value: nominal, IsActive: true, IsChangeable: true}
+	if m.needsActiveNoLimit(ski) {
+		return on, &off
+	}
+	return off, &on
+}
+
+// activeNoLimitBrands are the brands whose heat pumps need "no limit" as an
+// active limit at the nominal maximum (Bosch Home Comfort group, #7).
+var activeNoLimitBrands = []string{"bosch", "buderus"}
+
+// needsActiveNoLimit reports whether a device's brand (from mDNS) is one of
+// activeNoLimitBrands.
+func (m *Manager) needsActiveNoLimit(ski string) bool {
+	want := normaliseSKI(ski)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for k, c := range m.conns {
+		if normaliseSKI(k) != want {
+			continue
+		}
+		brand := strings.ToLower(c.Brand)
+		for _, b := range activeNoLimitBrands {
+			if strings.Contains(brand, b) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // takeoverResultCB sends the fallback limit when the heat pump rejects the
@@ -436,9 +466,9 @@ func (m *Manager) applyLimit(kind LimitKind, ski string, force bool) error {
 	}
 	sendActive := active
 	if kind == KindLPC && !active && m.managedHeatPump(ski) {
-		// a heat pump the bridge manages gets "no limit" as an active limit at
-		// its nominal maximum, see unlimitedLimits
-		if first, _ := m.unlimitedLimits(entity, ctl); first.IsActive {
+		// some heat pumps the bridge manages get "no limit" as an active limit
+		// at their nominal maximum, see unlimitedLimits
+		if first, _ := m.unlimitedLimits(ski, entity, ctl); first.IsActive {
 			value, sendActive = first.Value, true
 		}
 	}

@@ -1,10 +1,12 @@
 package eebus
 
 import (
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/config"
+	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/store"
 
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	ucmocks "github.com/enbility/eebus-go/usecases/mocks"
@@ -47,9 +49,10 @@ func TestTakeoverSendsFallbackWhenRejected(t *testing.T) {
 	}
 }
 
-// Bosch heat pumps only leave failsafe (error 1240) on an active limit, so the
-// takeover sends "no limit" as an active limit at the nominal maximum.
-func TestTakeoverSendsActiveNominalFirst(t *testing.T) {
+// takeoverFirstLimit returns the first limit the takeover sends to a heat pump
+// of the given brand (mDNS brand stored under an upper-case SKI).
+func takeoverFirstLimit(t *testing.T, brand string) ucapi.LoadLimit {
+	t.Helper()
 	m := newTestManager(t, config.Config{})
 	lpc := ucmocks.NewEgLPCInterface(t)
 	m.egLPC = lpc
@@ -57,6 +60,7 @@ func TestTakeoverSendsActiveNominalFirst(t *testing.T) {
 	entity := spinemocks.NewEntityRemoteInterface(t)
 	m.egEntities[KindLPC][ski] = entity
 	m.flexEntities[ski] = entity
+	m.upsertConn(strings.ToUpper(ski), func(c *store.Connection) { c.Brand = brand })
 
 	lpc.EXPECT().ConsumptionNominalMax(mock.Anything).Return(16200, nil)
 	var got ucapi.LoadLimit
@@ -66,8 +70,26 @@ func TestTakeoverSendsActiveNominalFirst(t *testing.T) {
 			return nil, nil
 		}).Once()
 	m.takeLPCControl(ski)
-	if !got.IsActive || got.Value != 16200 {
-		t.Fatalf("takeover limit: %+v", got)
+	return got
+}
+
+// Bosch heat pumps only leave failsafe (error 1240) on an active limit, so the
+// takeover sends "no limit" as an active limit at the nominal maximum (#7).
+func TestTakeoverSendsActiveNominalToBosch(t *testing.T) {
+	for _, brand := range []string{"Bosch", "BUDERUS"} {
+		if got := takeoverFirstLimit(t, brand); !got.IsActive || got.Value != 16200 {
+			t.Fatalf("%s: takeover limit %+v", brand, got)
+		}
+	}
+}
+
+// Other heat pumps get a deactivated limit: a Wolf CHA disables OHPCF while
+// any limit is active (#9).
+func TestTakeoverSendsDeactivatedLimitToOthers(t *testing.T) {
+	for _, brand := range []string{"WOLF", ""} {
+		if got := takeoverFirstLimit(t, brand); got.IsActive || got.Value != 16200 {
+			t.Fatalf("%q: takeover limit %+v", brand, got)
+		}
 	}
 }
 
@@ -85,6 +107,7 @@ func TestTakeoverRetriesWhenEverythingIsRejected(t *testing.T) {
 	entity := spinemocks.NewEntityRemoteInterface(t)
 	m.egEntities[KindLPC][ski] = entity
 	m.flexEntities[ski] = entity
+	m.upsertConn(ski, func(c *store.Connection) { c.Brand = "Bosch" })
 
 	lpc.EXPECT().ConsumptionNominalMax(mock.Anything).Return(16200, nil).Maybe()
 	writes := make(chan ucapi.LoadLimit, 100)
