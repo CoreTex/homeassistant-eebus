@@ -142,3 +142,42 @@ func TestTakeoverRetriesWhenEverythingIsRejected(t *testing.T) {
 	case <-time.After(100 * time.Millisecond):
 	}
 }
+
+// A heat pump other than Bosch that rejects the deactivated limit never gets
+// an active one: the deactivated limit is retried instead (#9).
+func TestTakeoverNeverSendsActiveToOthers(t *testing.T) {
+	old := takeoverDelay
+	takeoverDelay = func(int) time.Duration { return 10 * time.Millisecond }
+	t.Cleanup(func() { takeoverDelay = old })
+
+	m := newTestManager(t, config.Config{})
+	lpc := ucmocks.NewEgLPCInterface(t)
+	m.egLPC = lpc
+	ski := "0123456789abcdef0123456789abcdef01234567"
+	entity := spinemocks.NewEntityRemoteInterface(t)
+	m.egEntities[KindLPC][ski] = entity
+	m.flexEntities[ski] = entity
+	m.upsertConn(strings.ToUpper(ski), func(c *store.Connection) { c.Brand = "WOLF" })
+
+	lpc.EXPECT().ConsumptionNominalMax(mock.Anything).Return(12400, nil).Maybe()
+	writes := make(chan ucapi.LoadLimit, 100)
+	lpc.EXPECT().WriteConsumptionLimit(mock.Anything, mock.Anything, mock.Anything).
+		RunAndReturn(func(_ spineapi.EntityRemoteInterface, l ucapi.LoadLimit, cb func(model.ResultDataType, model.MsgCounterType)) (*model.MsgCounterType, error) {
+			writes <- l
+			go cb(model.ResultDataType{ErrorNumber: ptr(model.ErrorNumberType(7))}, 0)
+			return nil, nil
+		}).Maybe()
+
+	m.takeLPCControl(ski)
+	deadline := time.After(3 * time.Second)
+	for n := 0; n < maxTakeoverRetries+1; n++ {
+		select {
+		case l := <-writes:
+			if l.IsActive {
+				t.Fatalf("write %d is active: %+v", n, l)
+			}
+		case <-deadline:
+			t.Fatalf("only %d writes", n)
+		}
+	}
+}

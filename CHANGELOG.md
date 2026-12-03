@@ -8,6 +8,14 @@ and restart Home Assistant after updating the integration.
 `https://github.com/CoreTex/homeassistant-eebus#dev`, integration via HACS with
 beta versions enabled).
 
+## 0.6.10-dev
+
+- **Heat pumps (#9):** heat pumps other than Bosch and Buderus never get an
+  active limit as "no limit" anymore, not even when they reject the
+  deactivated one; the deactivated limit is retried later instead.
+- **Security:** golang.org/x/net 0.55.0 (Dependabot alert #1); the add-on is
+  built with Go 1.25.
+
 ## 0.6.9-dev
 
 - **Heat pumps (#9):** "no limit" is sent as a deactivated limit again. Only

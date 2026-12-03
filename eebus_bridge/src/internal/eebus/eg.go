@@ -158,20 +158,17 @@ func (m *Manager) takeLPCControl(ski string) {
 // and a fallback for when the device rejects it. Bosch heat pumps only leave
 // their failsafe state (error 1240, "communication to the energy manager
 // lost") on an active limit (#7), so they get an active limit at the nominal
-// maximum first. Other heat pumps get a deactivated limit first: a Wolf CHA
-// disables OHPCF while any limit is active (#9). Without a known nominal
-// maximum only the deactivated limit is used.
+// maximum first and a deactivated one as fallback. Other heat pumps only get
+// a deactivated limit, never an active one: a Wolf CHA disables OHPCF while
+// any limit is active (#9). Without a fallback a rejected limit is retried
+// later.
 func (m *Manager) unlimitedLimits(ski string, entity spineapi.EntityRemoteInterface, ctl store.DeviceControl) (ucapi.LoadLimit, *ucapi.LoadLimit) {
 	nominal := m.lpcNominal(entity, ctl)
 	off := ucapi.LoadLimit{Value: nominal, IsChangeable: true}
-	if nominal <= 0 {
+	if nominal <= 0 || !m.needsActiveNoLimit(ski) {
 		return off, nil
 	}
-	on := ucapi.LoadLimit{Value: nominal, IsActive: true, IsChangeable: true}
-	if m.needsActiveNoLimit(ski) {
-		return on, &off
-	}
-	return off, &on
+	return ucapi.LoadLimit{Value: nominal, IsActive: true, IsChangeable: true}, &off
 }
 
 // activeNoLimitBrands are the brands whose heat pumps need "no limit" as an
