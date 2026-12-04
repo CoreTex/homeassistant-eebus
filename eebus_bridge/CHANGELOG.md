@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.8
+
+Heat pumps other than Bosch/Buderus get "no limit" as a deactivated limit
+(#9, Wolf CHA); version in the startup banner; golang.org/x/net 0.55.0 and
+Go 1.25. Details: CHANGELOG.md in the repository.
+
 ## 0.6.10-dev
 
 - **Heat pumps (#9):** heat pumps other than Bosch and Buderus never get an
