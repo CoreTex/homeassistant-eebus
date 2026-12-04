@@ -6,7 +6,7 @@ ARG BUILD_FROM
 # Stage 1: compile the Go service. The Home Assistant builder runs this whole
 # Dockerfile under the target architecture (via qemu), so a native build of the
 # matching golang image produces a correct binary for each arch.
-FROM golang:1.24-alpine AS build
+FROM golang:1.25-alpine AS build
 
 WORKDIR /src
 # Cache dependencies first.

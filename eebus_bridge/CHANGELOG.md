@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.8
+
+Heat pumps other than Bosch/Buderus get "no limit" as a deactivated limit
+(#9, Wolf CHA); version in the startup banner; golang.org/x/net 0.55.0 and
+Go 1.25. Details: CHANGELOG.md in the repository.
+
+## 0.6.10-dev
+
+- **Heat pumps (#9):** heat pumps other than Bosch and Buderus never get an
+  active limit as "no limit" anymore, not even when they reject the
+  deactivated one; the deactivated limit is retried later instead.
+- **Security:** golang.org/x/net 0.55.0 (Dependabot alert #1); the add-on is
+  built with Go 1.25.
+
+## 0.6.9-dev
+
+- **Heat pumps (#9):** "no limit" is sent as a deactivated limit again. Only
+  Bosch and Buderus heat pumps get an active limit at the nominal maximum,
+  which they need to leave error 1240 (#7). A Wolf CHA disables optional
+  consumption (OHPCF) while any limit is active.
+
+## 0.6.8-dev
+
+- No changes; development line after the stable 0.6.7.
+
 ## 0.6.7
 
 First stable release since 0.1.1: all EEBUS device classes, pairing from

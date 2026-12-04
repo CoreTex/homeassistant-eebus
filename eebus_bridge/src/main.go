@@ -50,7 +50,7 @@ func main() {
 	// Persist a small file with the local SKI so the user can find it easily.
 	writeSKIFile(cfg.DataDir, mgr.SKI())
 	log.Printf("==================================================")
-	log.Printf(" EEBUS Bridge ready")
+	log.Printf(" EEBUS Bridge %s ready", version)
 	log.Printf("  Local SKI : %s", mgr.SKI())
 	log.Printf("  REST/WS   : http://0.0.0.0:%d", cfg.APIPort)
 	log.Printf("  Trust this SKI on your grid box / inverter to pair.")
