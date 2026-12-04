@@ -138,6 +138,7 @@ func (m *Manager) takeLPCControl(ski string) {
 		err = m.applyLimit(KindLPC, ski, true)
 	} else {
 		first, fallback := m.unlimitedLimits(ski, entity, ctl)
+		m.logger.Infof("heat pump %s (brand %q): no limit is sent as active=%v %.0f W", ski, m.deviceBrand(ski), first.IsActive, first.Value)
 		_, err = m.egLPC.WriteConsumptionLimit(entity, first, m.takeoverResultCB(ski, entity, fallback))
 	}
 	if err != nil {
@@ -175,24 +176,30 @@ func (m *Manager) unlimitedLimits(ski string, entity spineapi.EntityRemoteInterf
 // active limit at the nominal maximum (Bosch Home Comfort group, #7).
 var activeNoLimitBrands = []string{"bosch", "buderus"}
 
-// needsActiveNoLimit reports whether a device's brand (from mDNS) is one of
+// needsActiveNoLimit reports whether a device's brand is one of
 // activeNoLimitBrands.
 func (m *Manager) needsActiveNoLimit(ski string) bool {
+	brand := strings.ToLower(m.deviceBrand(ski))
+	for _, b := range activeNoLimitBrands {
+		if brand != "" && strings.Contains(brand, b) {
+			return true
+		}
+	}
+	return false
+}
+
+// deviceBrand returns the brand a device announces via mDNS, "" if unknown.
+// mDNS may report the SKI in another spelling than the connection.
+func (m *Manager) deviceBrand(ski string) string {
 	want := normaliseSKI(ski)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for k, c := range m.conns {
-		if normaliseSKI(k) != want {
-			continue
-		}
-		brand := strings.ToLower(c.Brand)
-		for _, b := range activeNoLimitBrands {
-			if strings.Contains(brand, b) {
-				return true
-			}
+		if normaliseSKI(k) == want && c.Brand != "" {
+			return c.Brand
 		}
 	}
-	return false
+	return ""
 }
 
 // takeoverResultCB sends the fallback limit when the heat pump rejects the
@@ -486,7 +493,11 @@ func (m *Manager) applyLimit(kind LimitKind, ski string, force bool) error {
 	if err != nil {
 		return err
 	}
-	m.logger.Infof("%s limit for %s: active=%v value=%.0f W", kind, ski, active, value)
+	if sendActive != active {
+		m.logger.Infof("%s limit for %s: no limit, sent as active=true value=%.0f W (brand %q)", kind, ski, value, m.deviceBrand(ski))
+	} else {
+		m.logger.Infof("%s limit for %s: active=%v value=%.0f W", kind, ski, active, value)
+	}
 	m.updateControl(ski, func(c *store.DeviceControl) {
 		var v *float64
 		if active {
