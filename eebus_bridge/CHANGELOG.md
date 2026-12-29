@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Outdoor temperature (MOT)** of heat pumps, option `enable_mot`.
+
 ## 0.6.8
 
 Heat pumps other than Bosch/Buderus get "no limit" as a deactivated limit

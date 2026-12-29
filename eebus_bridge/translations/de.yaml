@@ -73,6 +73,9 @@ configuration:
   enable_mgcp:
     name: Netzzähler (MGCP)
     description: Netzleistung und Energie von Smart Meter oder Gateway auslesen.
+  enable_mot:
+    name: Außentemperatur (MOT)
+    description: Außentemperatur auslesen, z. B. vom Außenfühler einer Wärmepumpe.
   enable_ev:
     name: Wallbox und Fahrzeug (EV-Use-Cases)
     description: >-

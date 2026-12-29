@@ -175,6 +175,7 @@
       "pv_surplus": { "name": "PV-Überschuss" },
       "remote_battery_soh": { "name": "Batterie-Gesundheit" },
       "remote_battery_temperature": { "name": "Batterietemperatur" },
+      "remote_outdoor_temperature": { "name": "Außentemperatur" },
       "remote_inverter_ac_power": { "name": "Wechselrichter AC-Leistung" },
       "remote_inverter_energy_produced": { "name": "Wechselrichter Energie erzeugt" },
       "remote_inverter_energy_consumed": { "name": "Wechselrichter Energie bezogen" },

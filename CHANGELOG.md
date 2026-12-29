@@ -8,6 +8,12 @@ and restart Home Assistant after updating the integration.
 `https://github.com/CoreTex/homeassistant-eebus#dev`, integration via HACS with
 beta versions enabled).
 
+## Unreleased
+
+- **Outdoor temperature (MOT):** devices that report it, e.g. a Vaillant heat
+  pump, get an *Outdoor temperature* sensor. New add-on option `enable_mot`
+  (on by default). Needs both the add-on and the integration update.
+
 ## 0.6.8 – stable
 
 Contains 0.6.8-dev to 0.6.10-dev below.

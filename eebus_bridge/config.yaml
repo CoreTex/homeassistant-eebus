@@ -41,6 +41,7 @@ options:
   enable_inverter: true
   enable_battery: true
   enable_mgcp: true
+  enable_mot: true
   enable_ev: true
   # --- Advanced ---
   device_brand: HomeAssistant
@@ -68,6 +69,7 @@ schema:
   enable_inverter: bool
   enable_battery: bool
   enable_mgcp: bool
+  enable_mot: bool
   enable_ev: bool
   device_brand: str
   device_model: str
