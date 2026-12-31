@@ -71,6 +71,7 @@ in Docker, see below):
 | `enable_inverter` | `true` | Inverter monitoring (MOI, VAPD): Read inverter AC values and PV data. |
 | `enable_battery` | `true` | Battery monitoring (MOB, VABD): Read battery power, state of charge, health and energy. |
 | `enable_mgcp` | `true` | Grid meter monitoring (MGCP): Read grid power and energy from a smart meter or gateway. |
+| `enable_mot` | `true` | Outdoor temperature (MOT): Read the outdoor temperature, e.g. from the outdoor sensor of a heat pump. |
 | `enable_ev` | `true` | Wallbox and vehicle (EV use cases): Vehicle state, charging power, state of charge and charging-current control for wallboxes that support it. |
 | **Advanced** | | |
 | `device_brand` | `HomeAssistant` | Brand shown to other devices: Name the bridge uses on the EEBUS network. |
@@ -93,7 +94,7 @@ and use cases, right after pairing:
 | --- | --- |
 | **Inverter** | Monitoring (MPC, MOI, VAPD) and battery (MOB, VABD); consumption and feed-in limits |
 | **Wallbox** | §14a power limit (LPC); with EVSECC/EVCC/EVCEM/EVSOC/OPEV also vehicle state, charging power, state of charge and charging current |
-| **Heat pump** | Monitoring (MPC); §14a dimming (LPC); optional consumption (OHPCF): start, pause, resume, stop – e.g. on PV surplus |
+| **Heat pump** | Monitoring (MPC); outdoor temperature (MOT); §14a dimming (LPC); optional consumption (OHPCF): start, pause, resume, stop – e.g. on PV surplus |
 | **Grid meter** | Grid power (positive = import), feed-in/consumption energy, feed-in limitation |
 | **Control box** | Sends the grid operator's limits to the bridge |
 
@@ -215,7 +216,7 @@ host for the bridge.
 ## Supported EEBUS use cases
 
 LPC / LPP (as controllable system and as Energy Guard), MPC, MOI, MOB, VAPD,
-VABD, MGCP, EVSECC, EVCC, EVCEM, EVSOC, OPEV, OHPCF. MOI and MOB come from the
+VABD, MGCP, MOT, EVSECC, EVCC, EVCEM, EVSOC, OPEV, OHPCF. MOI and MOB come from the
 [`CoreTex/eebus-go`](https://github.com/CoreTex/eebus-go/tree/feature/uc-ma-moi-mob)
 fork, which is intended to be contributed upstream.
 
@@ -242,7 +243,7 @@ set, send `Authorization: Bearer <token>` (or `?token=` for the WebSocket).
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /api/health` | `{status, ski, version}` (no token needed) |
-| `GET /api/state` | Full state: `service` (incl. enabled `features`), `connections`, `devices` (per SKI: `category`, `use_cases`, `mpc`, `inverter`, `inverter_ac`, `battery`, `grid`, `ev`, `control`), `site` totals, `distribution` (§14a shares), received `lpc`/`lpp` limits |
+| `GET /api/state` | Full state: `service` (incl. enabled `features`), `connections`, `devices` (per SKI: `category`, `use_cases`, `mpc`, `inverter`, `inverter_ac`, `battery`, `grid`, `ev`, `control`, `flex`, `outdoor`), `site` totals, `distribution` (§14a shares), received `lpc`/`lpp` limits |
 | `GET /api/ws` | WebSocket, pushes the full state on every change |
 | `GET /api/diagnostics` | State plus the raw SPINE data of every connected device (entities, features, latest data per function) |
 | `POST /api/devices/{ski}/lpc` · `/lpp` | `{target_w?, active?, duration_s?}` – stage and/or apply a device limit |

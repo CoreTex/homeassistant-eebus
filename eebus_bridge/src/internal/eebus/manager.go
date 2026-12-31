@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/config"
+	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/mot"
 	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/store"
 
 	eebusapi "github.com/enbility/eebus-go/api"
@@ -88,6 +89,7 @@ type Manager struct {
 	mgcp  ucapi.MaMGCPInterface
 	moi   ucapi.MaMOIInterface
 	mob   ucapi.MaMOBInterface
+	mot   *mot.MOT
 
 	// wallbox / vehicle use cases
 	evsecc ucapi.CemEVSECCInterface

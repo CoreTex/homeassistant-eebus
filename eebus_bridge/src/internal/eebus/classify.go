@@ -17,6 +17,7 @@ const (
 	ucVABD      = "vabd"
 	ucMOI       = "moi"
 	ucMOB       = "mob"
+	ucMOT       = "mot"    // device reports the outdoor temperature
 	ucEgLPC     = "eg_lpc" // device accepts consumption limits from us
 	ucEgLPP     = "eg_lpp" // device accepts production limits from us
 	ucEVSECC    = "evsecc"

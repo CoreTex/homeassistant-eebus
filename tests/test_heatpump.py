@@ -248,4 +248,11 @@ async def test_heat_pump_entities(hass: HomeAssistant) -> None:
         await hass.async_block_till_done()
         assert eid("sensor", "remote_energy_consumed")
 
+        # outdoor temperature (MOT): 0 °C is a value, no value is unavailable
+        for outdoor, expected in (({"temperature_c": 0}, "0"), ({}, "unavailable")):
+            state["devices"][HP]["outdoor"] = outdoor
+            await coordinator.async_refresh()
+            await hass.async_block_till_done()
+            assert hass.states.get(eid("sensor", "remote_outdoor_temperature")).state == expected
+
         assert await hass.config_entries.async_unload(entry.entry_id)

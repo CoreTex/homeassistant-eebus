@@ -6,6 +6,7 @@
   configuration again. `inverter_ski` has no default anymore and may be
   empty; the Supervisor rejected the empty default. If you entered a
   placeholder SKI such as `0000…` as a workaround, clear the field.
+- **Outdoor temperature (MOT)** of heat pumps, option `enable_mot`.
 
 ## 0.6.8
 

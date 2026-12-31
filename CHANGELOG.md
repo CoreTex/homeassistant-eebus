@@ -14,6 +14,9 @@ beta versions enabled).
   configuration again. `inverter_ski` has no default anymore and may be
   empty; the Supervisor rejected the empty default. If you entered a
   placeholder SKI such as `0000…` as a workaround, clear the field.
+- **Outdoor temperature (MOT):** devices that report it, e.g. a Vaillant heat
+  pump, get an *Outdoor temperature* sensor. New add-on option `enable_mot`
+  (on by default). Needs both the add-on and the integration update.
 
 ## 0.6.8 – stable
 

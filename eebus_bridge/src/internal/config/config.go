@@ -35,6 +35,7 @@ type Config struct {
 	EnableInverter  bool `json:"enable_inverter"`   // VAPD ~ Monitoring of Inverter (MOI)
 	EnableEGControl bool `json:"enable_eg_control"` // Energy Guard: send LPC/LPP limits to devices (inverters, wallboxes, heat pumps)
 	EnableMGCP      bool `json:"enable_mgcp"`       // Monitoring of the Grid Connection Point (smart meter)
+	EnableMOT       bool `json:"enable_mot"`        // Monitoring of Outdoor Temperature (heat pumps)
 	EnableEV        bool `json:"enable_ev"`         // Wallbox/vehicle use cases (EVSECC, EVCC, EVCEM, EVSOC, OPEV)
 
 	// DistributeLPC shares an incoming §14a consumption limit (from the grid
@@ -83,6 +84,7 @@ func Default() Config {
 		EnableInverter:    true,
 		EnableEGControl:   false,
 		EnableMGCP:        true,
+		EnableMOT:         true,
 		EnableEV:          true,
 		DistributeLPC:     false,
 		LpcNominalMaxW:    0,
