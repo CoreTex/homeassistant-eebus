@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.9
 
 - **Add-on configuration (#11, #13):** the add-on starts with its default
   configuration again. `inverter_ski` has no default anymore and may be
