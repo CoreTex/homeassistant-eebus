@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Add-on configuration (#11, #13):** the add-on starts with its default
+  configuration again. `inverter_ski` has no default anymore and may be
+  empty; the Supervisor rejected the empty default. If you entered a
+  placeholder SKI such as `0000…` as a workaround, clear the field.
+
 ## 0.6.8
 
 Heat pumps other than Bosch/Buderus get "no limit" as a deactivated limit

@@ -22,7 +22,8 @@ arch:
 # Options are grouped by topic; names and help texts come from translations/.
 options:
   # --- Devices & pairing ---
-  inverter_ski: ""
+  # inverter_ski is optional and has no default (an empty default fails the
+  # Supervisor's schema check, #11)
   trusted_skis: []
   auto_accept_trust: false
   # --- Control (bridge as energy manager) ---
@@ -51,7 +52,7 @@ options:
   api_token: ""
   log_level: info
 schema:
-  inverter_ski: match(^[0-9a-fA-F]{40}$)?
+  inverter_ski: match(^([0-9a-fA-F]{40})?$)?
   trusted_skis:
     - match(^[0-9a-fA-F]{40}$)
   auto_accept_trust: bool
