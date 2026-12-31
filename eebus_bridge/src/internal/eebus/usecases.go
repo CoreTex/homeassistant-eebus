@@ -3,6 +3,7 @@ package eebus
 import (
 	"time"
 
+	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/mot"
 	"github.com/CoreTex/homeassistant-eebus/eebus_bridge/internal/store"
 
 	eebusapi "github.com/enbility/eebus-go/api"
@@ -57,6 +58,10 @@ func (m *Manager) setupUseCases() {
 	if m.cfg.EnableMGCP {
 		m.mgcp = mgcpuc.NewMGCP(le, m.onMGCP)
 		m.svc.AddUseCase(m.mgcp)
+	}
+	if m.cfg.EnableMOT {
+		m.mot = mot.NewMOT(le, m.onMOT)
+		m.svc.AddUseCase(m.mot)
 	}
 	if m.cfg.EnableEV {
 		// Wallbox + vehicle: state, measurements, SoC and charging-current

@@ -1,2 +1,6 @@
 # Pinned: an unpinned install backtracks for a very long time.
 pytest-homeassistant-custom-component==0.13.375
+# habluetooth comes in transitively and unpinned; newer releases drop
+# habluetooth.util.recover_adapter, which the test fixtures patch.
+# Keep in step with the bluetooth manifest of the Home Assistant version above.
+habluetooth==7.1.2

@@ -75,6 +75,9 @@ configuration:
   enable_mgcp:
     name: Grid meter monitoring (MGCP)
     description: Read grid power and energy from a smart meter or gateway.
+  enable_mot:
+    name: Outdoor temperature (MOT)
+    description: Read the outdoor temperature, e.g. from the outdoor sensor of a heat pump.
   enable_ev:
     name: Wallbox and vehicle (EV use cases)
     description: >-

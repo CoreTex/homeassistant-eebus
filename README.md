@@ -29,7 +29,7 @@ classified at runtime.
 | **Inverter / hybrid inverter** | AC power, energy, yield, current, voltage, frequency; PV data | Consumption and feed-in limits; take part in §14a sharing (battery charging from the grid) |
 | **Battery** | Power, state of charge, state of health, energy, temperature – as reported | – (via the inverter's limits) |
 | **Wallbox** | Vehicle plugged in, charge state, charging power and energy, vehicle state of charge – if the wallbox reports them | **Charge modes** incl. PV-surplus charging, power or current limit, §14a dimming, failsafe |
-| **Heat pump** | Power, energy (calculated from the power if the heat pump has no counter) | §14a dimming (consumption limit), failsafe; **start optional consumption on PV surplus** (OHPCF) |
+| **Heat pump** | Power, energy (calculated from the power if the heat pump has no counter), outdoor temperature | §14a dimming (consumption limit), failsafe; **start optional consumption on PV surplus** (OHPCF) |
 | **Grid meter / gateway** | Grid power, feed-in and consumption energy, feed-in limitation | – |
 | **Grid operator control box** | Received §14a / feed-in limits, heartbeat | Limits are held and **shared by demand** among your controllable devices |
 
@@ -93,7 +93,7 @@ as your EEBUS devices – same image as the add-on, configured with an
 
 ```bash
 docker run -d --name eebus-bridge --restart unless-stopped --network host \
-  -v /opt/eebus-bridge:/data ghcr.io/coretex/amd64-addon-eebus_bridge:0.6.8
+  -v /opt/eebus-bridge:/data ghcr.io/coretex/amd64-addon-eebus_bridge:0.6.9
 ```
 
 Use `aarch64` instead of `amd64` on ARM (e.g. Raspberry Pi). Details, a
@@ -119,7 +119,7 @@ Every option has a name and help text on the add-on's configuration page.
 | Grid operator limits | `enable_lpc` / `enable_lpp` | on | Receive consumption / feed-in limits |
 | | `auto_approve_limits` | on | Accept limits automatically |
 | | `lpc_nominal_max_w` / `lpp_nominal_max_w` | 0 | Nominal power reported to the grid operator |
-| Monitoring | `enable_mpc`, `enable_inverter`, `enable_battery`, `enable_mgcp`, `enable_ev` | on | Power, inverter, battery, grid meter, wallbox/vehicle data |
+| Monitoring | `enable_mpc`, `enable_inverter`, `enable_battery`, `enable_mgcp`, `enable_mot`, `enable_ev` | on | Power, inverter, battery, grid meter, outdoor temperature, wallbox/vehicle data |
 | Advanced | `device_brand`, `device_model`, `device_serial` | | How the bridge appears on the EEBUS network |
 | | `eebus_port`, `api_port`, `api_token`, `log_level` | 4715, 7050 | Network, API protection, logging |
 
@@ -156,7 +156,7 @@ classified it, with its use cases as attributes), plus whatever it supports:
   consumption** (state and requested power), buttons to **start**, **pause**,
   **resume** and **stop** it, and **Use PV surplus** – see below.
 - **Measurements** as reported: power, energy, PV, battery, inverter AC side,
-  grid meter values. Values a device announces but never sends get no entity.
+  grid meter values, outdoor temperature. Values a device announces but never sends get no entity.
   Heat pumps without an energy counter get **Energy consumed (calculated)**
   from their power, for the energy dashboard.
 
@@ -370,6 +370,7 @@ are harmless: a device does not offer an optional read.
 | MOI / MOB – Monitoring of Inverter / Battery | Monitoring appliance\* |
 | VAPD / VABD – aggregated PV / battery data | CEM |
 | MGCP – Monitoring of Grid Connection Point | Monitoring appliance |
+| MOT – Monitoring of Outdoor Temperature | Monitoring appliance |
 | EVSECC, EVCC, EVCEM, EVSOC, OPEV – wallbox and vehicle | CEM |
 | OHPCF – Optimization of Self-Consumption by Heat Pump Compressor Flexibility | CEM |
 

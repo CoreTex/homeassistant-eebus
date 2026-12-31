@@ -447,6 +447,7 @@ REMOTE_SENSORS: tuple[EebusSensorEntityDescription, ...] = (
     _remote("remote_grid_energy_consumed", "grid", "energy_consumed_wh", device_class=_E, unit=_WH, state_class=_TI),
     _remote("remote_grid_limitation_factor", "grid", "power_limitation_factor", unit=PERCENTAGE, category=_DIAG),
     _remote("remote_grid_frequency", "grid", "frequency_hz", device_class=SensorDeviceClass.FREQUENCY, unit=UnitOfFrequency.HERTZ, category=_DIAG),
+    _remote("remote_outdoor_temperature", "outdoor", "temperature_c", device_class=SensorDeviceClass.TEMPERATURE, unit=UnitOfTemperature.CELSIUS),
     # Wallbox / vehicle
     _remote("ev_charging_power", "ev", "power_w", device_class=_P, unit=_W),
     _remote("ev_energy_charged", "ev", "energy_charged_wh", device_class=_E, unit=_WH, state_class=_TI),

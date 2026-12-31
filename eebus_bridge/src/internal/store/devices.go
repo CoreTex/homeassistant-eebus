@@ -25,7 +25,7 @@ type DeviceData struct {
 	EntityTypes []string `json:"entity_types,omitempty"`
 	// UseCases lists the remote's capabilities as seen by the bridge, e.g.
 	// "mpc", "mgcp", "vapd", "vabd", "eg_lpc", "eg_lpp", "evsecc", "evcc",
-	// "evcem", "evsoc", "opev", "lpc_source", "lpp_source".
+	// "evcem", "evsoc", "opev", "mot", "lpc_source", "lpp_source".
 	UseCases []string `json:"use_cases,omitempty"`
 
 	MPC      *MPCState      `json:"mpc,omitempty"`
@@ -41,6 +41,15 @@ type DeviceData struct {
 	// Flex is OHPCF: a heat pump compressor offering optional consumption
 	// (e.g. to use PV surplus) that the bridge may start, pause or stop.
 	Flex *FlexState `json:"flex,omitempty"`
+	// Outdoor is MOT: the outdoor temperature sensor, e.g. of a heat pump.
+	Outdoor *OutdoorState `json:"outdoor,omitempty"`
+}
+
+// OutdoorState is MOT ("Monitoring of Outdoor Temperature") data. TemperatureC
+// is nil while the sensor reports no valid value.
+type OutdoorState struct {
+	Supported    bool     `json:"supported"`
+	TemperatureC *float64 `json:"temperature_c,omitempty"`
 }
 
 // FlexState is OHPCF ("Optimization of Self-Consumption by Heat Pump
@@ -212,6 +221,7 @@ func (st *State) UpdateDevice(ski string, mutate func(*DeviceData)) {
 	d.Grid = clonePtr(d.Grid)
 	d.EV = clonePtr(d.EV)
 	d.Control = clonePtr(d.Control)
+	d.Outdoor = clonePtr(d.Outdoor)
 	mutate(&d)
 	next[ski] = d
 	st.Devices = next
